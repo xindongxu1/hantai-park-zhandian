@@ -37,6 +37,18 @@
       "sha256": "09d5fe8b4064e0c08ca4e0d22ee1f63493ca789f715826b9f1453f58f0d1b7f0",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（www-zipaipic-com.com）"
+    },
+    {
+      "key": "auto_d854fbc8da",
+      "name": "danryoku.com",
+      "version": "0.2.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_d854fbc8da.js",
+      "sha256": "b196a250bc48d426331da1313bb27af5023afe31ef162b90f5699ce9c6714688",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（danryoku.com）"
     }
   ]
 }
