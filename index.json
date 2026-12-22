@@ -37,6 +37,18 @@
       "sha256": "f6054ede564ef78180bd76584ad303e8831c8966865470ca16ab653f79801ea7",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（clickme.net）"
+    },
+    {
+      "key": "auto_8ca4959f62",
+      "name": "自拍",
+      "version": "0.1.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_8ca4959f62.js",
+      "sha256": "d08a1073329fb4ad9c0837b9f4e31b7b600c8c188e4150a728efd0f597dee40d",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（zptku.com）"
     }
   ]
 }
