@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const SITE = {"key":"auto_f4fb3b2040","kind":"image","homepage":"https://danryoku.com/","manifest":{"key":"auto_f4fb3b2040","name":"danryoku.com","version":"0.2.0","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://danryoku.com/","domains":["danryoku.com"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（danryoku.com）","imageHeaders":{"Referer":"https://danryoku.com/"}},"feeds":[{"key":"f0","label":"最新","url":"https://danryoku.com/?ref=porndude","pageBased":false}],"headers":{}};
+  const SITE = {"key":"auto_f4fb3b2040","kind":"image","homepage":"https://danryoku.com/","manifest":{"key":"auto_f4fb3b2040","name":"danryoku.com","version":"0.2.1","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://danryoku.com/","domains":["danryoku.com"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（danryoku.com）","imageHeaders":{"Referer":"https://danryoku.com/"}},"feeds":[{"key":"f0","label":"最新","url":"https://danryoku.com/?ref=porndude","pageBased":false}],"headers":{}};
   const FEEDS = SITE.feeds || [{ key: 'f0', label: '最新', url: SITE.homepage, pageBased: false }];
   const HEADERS = SITE.headers || {};
 
@@ -71,7 +71,13 @@
   function insideBad(el, stop) {
     let cur = el;
     while (cur && cur !== stop) {
-      if (cur.nodeType === 1 && (isBadClass(cur) || /^(?:NAV|HEADER|FOOTER|ASIDE)$/i.test(cur.tagName || ''))) return true;
+      if (cur.nodeType === 1) {
+        const tag = String(cur.tagName || '').toUpperCase();
+        // Layout themes often put classes like "header" or "menu" on <body>.
+        // Those describe the page chrome as a whole, not this subtree.
+        if (tag !== 'BODY' && tag !== 'HTML' &&
+            (isBadClass(cur) || /^(?:NAV|HEADER|FOOTER|ASIDE)$/i.test(tag))) return true;
+      }
       cur = cur.parentNode;
     }
     return false;
