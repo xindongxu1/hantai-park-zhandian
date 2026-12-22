@@ -49,6 +49,18 @@
       "sha256": "b196a250bc48d426331da1313bb27af5023afe31ef162b90f5699ce9c6714688",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（danryoku.com）"
+    },
+    {
+      "key": "auto_96ebe220ea",
+      "name": "www.dongti.me",
+      "version": "0.2.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_96ebe220ea.js",
+      "sha256": "9af80788da5b44a7089dec2742034554c2c5014995f652c9267f80a9368254bb",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（dongti.me）"
     }
   ]
 }
