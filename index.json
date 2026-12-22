@@ -13,6 +13,18 @@
       "sha256": "283a7b016011d4b804500b35b65e27ec4f941b026e950faf1c6d2b988a98f3bc",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（zptku.com）"
+    },
+    {
+      "key": "auto_7b04ae0238",
+      "name": "cickme",
+      "version": "0.2.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_7b04ae0238.js",
+      "sha256": "da65a4d5d0b170a07580c2dbbbdcf10bdefab7022612bace75dcdbef9a49633c",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（clickme.net）"
     }
   ]
 }
