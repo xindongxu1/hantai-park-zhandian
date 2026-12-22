@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const SITE = {"key":"auto_293c708620","kind":"image","homepage":"https://clickme.net/","manifest":{"key":"auto_293c708620","name":"测试","version":"0.1.0","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://clickme.net/","domains":["clickme.net"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新"}],"description":"自动抓取生成的站点（clickme.net）","imageHeaders":{"Referer":"https://clickme.net/"}},"feeds":[{"key":"f0","label":"最新","url":"https://clickme.net/","pageBased":false}],"headers":{}};
+  const SITE = {"key":"auto_293c708620","kind":"image","homepage":"https://clickme.net/","manifest":{"key":"auto_293c708620","name":"视频测试","version":"0.1.0","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://clickme.net/","domains":["clickme.net"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（clickme.net）","imageHeaders":{"Referer":"https://clickme.net/"}},"feeds":[{"key":"f0","label":"最新","url":"https://clickme.net/","pageBased":false}],"headers":{}};
   const FEEDS = SITE.feeds || [{ key: 'f0', label: '最新', url: SITE.homepage, pageBased: false }];
   const HEADERS = SITE.headers || {};
 
@@ -404,11 +404,97 @@
     return String(template || '').replace(/\{\{page\}\}/g, String(page));
   }
 
+  function pageInUrl(url, page) {
+    let s = String(url || '');
+    s = s.replace(/([?&](?:page|p|pg|pageNo|page_index|pageIndex|pageNumber|page_num)=)1\b/i, '$1' + page);
+    s = s.replace(/\/page\/1(?=[/?#.]|$)/i, '/page/' + page);
+    s = s.replace(/\/index_1\.html/i, '/index_' + page + '.html');
+    s = s.replace(/\/(?:index|list|category)-1(?=[/?#.]|$)/i, (m) => m.replace(/-1$/, '-' + page));
+    return s;
+  }
+
+  function discoverCategories(doc, base) {
+    const seen = {}, out = [];
+    const utility = /^(?:首页|主页|登录|注册|搜索|查找|用户|会员|收藏|历史|帮助|关于|联系|隐私|条款|返回|更多|加载更多|下一页|上一页|login|register|sign in|sign up|home|search)$/i;
+    let current = '';
+    try { const u = new URL(base); current = u.origin + u.pathname + u.search; } catch (e) {}
+    function labelOf(a) {
+      return (textOf(a) || a.getAttribute('title') || a.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+    }
+    function add(a) {
+      const href = absUrl(a.getAttribute('href'), base, {});
+      if (!href || !sameSite(href)) return;
+      const label = labelOf(a);
+      if (!label || label.length > 40 || utility.test(label)) return;
+      if (href === current) return;
+      if (seen[href]) return;
+      seen[href] = 1;
+      out.push({ value: href, label: label });
+    }
+    const sels = 'nav a[href],header a[href],[role="navigation"] a[href],[class*="nav"] a[href],[id*="nav"] a[href],[class*="menu"] a[href],[id*="menu"] a[href],[class*="category"] a[href],[id*="category"] a[href],[class*="sort"] a[href],[id*="sort"] a[href],[class*="tab"] a[href],[id*="tab"] a[href],[class*="filter"] a[href]';
+    let anchors = [];
+    try { anchors = Array.from(doc.querySelectorAll(sels)); } catch (e) {}
+    for (let i = 0; i < anchors.length; i++) add(anchors[i]);
+    if (out.length < 2) {
+      // Site menus are not always semantic. Look for a group of short links
+      // repeated under the same container (candidate navigation bar).
+      const parents = doc.querySelectorAll('ul,ol,div,section');
+      for (let pi = 0; pi < parents.length; pi++) {
+        let children = [];
+        try { children = Array.from(parents[pi].children || []); } catch (e) { continue; }
+        if (children.length < 3) continue;
+        let short = 0;
+        const hits = [];
+        for (let ci = 0; ci < children.length; ci++) {
+          const a = children[ci].tagName === 'A' ? children[ci] : (children[ci].querySelector ? children[ci].querySelector('a[href]') : null);
+          if (!a) continue;
+          const label = labelOf(a);
+          if (!label || label.length > 20) continue;
+          short++;
+          hits.push(a);
+        }
+        if (short >= 3) for (let i = 0; i < hits.length; i++) add(hits[i]);
+        if (out.length >= 2) break;
+      }
+    }
+    if (out.length < 2) {
+      // Last resort: links that point at obvious category/listing paths.
+      let all = [];
+      try { all = Array.from(doc.querySelectorAll('a[href]')); } catch (e) {}
+      for (let i = 0; i < all.length; i++) {
+        const href = absUrl(all[i].getAttribute('href'), base, {});
+        if (!href || !sameSite(href)) continue;
+        let ok = false;
+        try {
+          const u = new URL(href);
+          ok = /\/(?:category|categories|cat|type|tag|tags|genre|sort|list|area|region|series|c)(?:\/|$)/i.test(u.pathname) ||
+            /[?&](?:cat|category|cate|type|t|tag|class|sort|area|region|genre)=/i.test(u.search);
+        } catch (e) {}
+        if (ok) add(all[i]);
+      }
+    }
+    return out.slice(0, 200);
+  }
+
   async function feedImpl(api, key, args) {
     args = args || {};
-    const feed = FEEDS[0];
+    let feed = FEEDS[0];
+    for (let i = 0; i < FEEDS.length; i++) if (FEEDS[i].key === key) { feed = FEEDS[i]; break; }
     const page = Math.max(1, parseInt(args.page, 10) || 1);
-    const url = typeof args.cursor === 'string' && /^https?:\/\//i.test(args.cursor) ? args.cursor : pageUrl(feed.url, page);
+    const selected = args.options && typeof args.options.category === 'string' ? args.options.category : '';
+    let url = typeof args.cursor === 'string' && /^https?:\/\//i.test(args.cursor) ? args.cursor : pageUrl(feed.url, page);
+    if (!args.cursor && selected) {
+      const cat = absUrl(selected, SITE.homepage, {});
+      if (!cat || !sameSite(cat)) throw Park.error('CONFIG', '分类地址无效');
+      // Validate against the directory exposed by the site navigation.
+      const baseRes = await fetchText(api, pageUrl(feed.url, 1), {});
+      const baseDoc = parseDoc(baseRes.body);
+      const cats = baseDoc ? discoverCategories(baseDoc, baseRes.url) : [];
+      let found = false;
+      for (let i = 0; i < cats.length; i++) if (cats[i].value === cat) { found = true; break; }
+      if (!found) throw Park.error('CONFIG', '分类页无效');
+      url = feed.pageBased ? pageInUrl(cat, page) : cat;
+    }
     const res = await fetchText(api, url, {});
     const doc = parseDoc(res.body);
     if (!doc) throw Park.error('PARSE', '页面解析失败');
@@ -532,10 +618,23 @@
     return { url: page, frameDomains: frames };
   }
 
+  async function filterOptionsImpl(api, request) {
+    if (!request || request.scope !== 'feed' || request.filter !== 'category') return [];
+    let feed = FEEDS[0];
+    for (let i = 0; i < FEEDS.length; i++) if (FEEDS[i].key === request.feed) { feed = FEEDS[i]; break; }
+    const res = await fetchText(api, pageUrl(feed.url, 1), {});
+    const doc = parseDoc(res.body);
+    if (!doc) throw Park.error('PARSE', '页面解析失败');
+    return discoverCategories(doc, res.url);
+  }
+
   const methods = {
     feed: function (key, args) { return feedImpl(this, key, args); },
     detail: function (id, preview) { return detailImpl(this, id, preview); }
   };
+  if (SITE.categories !== false) {
+    methods.filterOptions = function (request) { return filterOptionsImpl(this, request); };
+  }
   if (SITE.kind === 'video') {
     methods.webVideo = function (id) { return webVideoImpl(this, id); };
   } else {
