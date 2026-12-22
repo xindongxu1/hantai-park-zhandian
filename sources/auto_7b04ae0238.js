@@ -628,9 +628,23 @@
     return discoverCategories(doc, res.url);
   }
 
+  async function initImpl(api) {
+    // r18.clickme.net's age gate is a JS overlay whose "enter" button only
+    // writes this cookie. Setting it directly makes the site work without
+    // depending on the overlay's script, including in Hentai-Park's browser.
+    if (hostOf(SITE.homepage || '') === 'r18.clickme.net') {
+      try {
+        if (api && api.cookies && typeof api.cookies.set === 'function') {
+          await api.cookies.set('https://r18.clickme.net/', { isProhibit: 'true' });
+        }
+      } catch (e) {}
+    }
+  }
+
   const methods = {
     feed: function (key, args) { return feedImpl(this, key, args); },
-    detail: function (id, preview) { return detailImpl(this, id, preview); }
+    detail: function (id, preview) { return detailImpl(this, id, preview); },
+    init: function () { return initImpl(this); }
   };
   if (SITE.categories !== false) {
     methods.filterOptions = function (request) { return filterOptionsImpl(this, request); };
