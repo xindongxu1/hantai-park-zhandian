@@ -25,6 +25,18 @@
       "sha256": "283a7b016011d4b804500b35b65e27ec4f941b026e950faf1c6d2b988a98f3bc",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（zptku.com）"
+    },
+    {
+      "key": "auto_39e5e76f1a",
+      "name": "自拍",
+      "version": "0.2.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_39e5e76f1a.js",
+      "sha256": "91b7f415e02a130a843234a45fea59d1900858de029857499c9ea6b60009d304",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（www-zipaipic-com.com）"
     }
   ]
 }
