@@ -15,18 +15,6 @@
       "description": "自动抓取生成的站点（clickme.net）"
     },
     {
-      "key": "auto_8ca4959f62",
-      "name": "自拍",
-      "version": "0.2.0",
-      "minAppVersion": "0.15.0",
-      "type": "comic",
-      "category": "gallery",
-      "file": "sources/auto_8ca4959f62.js",
-      "sha256": "283a7b016011d4b804500b35b65e27ec4f941b026e950faf1c6d2b988a98f3bc",
-      "apiVersion": 2,
-      "description": "自动抓取生成的站点（zptku.com）"
-    },
-    {
       "key": "auto_39e5e76f1a",
       "name": "自拍",
       "version": "0.2.0",
@@ -73,6 +61,18 @@
       "sha256": "03bcf22578a57e2b88f1958b504cdecd24b8d9dbd5667c83dde31032d8c53084",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（photos18.com）"
+    },
+    {
+      "key": "auto_8ca4959f62",
+      "name": "自拍",
+      "version": "0.2.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_8ca4959f62.js",
+      "sha256": "69270b57b6c182b4707c0a09d86d3c3d1d17a00915abfa6e50a7395e2fcb539f",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（zptku.com）"
     }
   ]
 }
