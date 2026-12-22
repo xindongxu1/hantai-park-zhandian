@@ -133,6 +133,18 @@
       "sha256": "d135269e077019bf3e6499e0ec79b4469064b1cd2120238251fb69a12b90ece4",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（mitaku.net）"
+    },
+    {
+      "key": "auto_e7b45dd835",
+      "name": "peachr.tv",
+      "version": "0.2.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_e7b45dd835.js",
+      "sha256": "9569cc71ceb092a86036f69290207d3e071121e4fdb2aac4b1d9f25753a5d2e4",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（peachr.tv）"
     }
   ]
 }
