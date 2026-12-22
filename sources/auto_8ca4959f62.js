@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const SITE = {"key":"auto_8ca4959f62","kind":"image","homepage":"https://folink.zptku.com/","manifest":{"key":"auto_8ca4959f62","name":"自拍","version":"0.2.0","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://folink.zptku.com/","domains":["zptku.com","zipaitk.com"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（zptku.com）","imageHeaders":{"Referer":"https://folink.zptku.com/"}},"feeds":[{"key":"f0","label":"最新","url":"https://folink.zptku.com/?fulione","pageBased":false}],"headers":{}};
+  const SITE = {"key":"auto_8ca4959f62","kind":"image","homepage":"https://folink.zptku.com/","manifest":{"key":"auto_8ca4959f62","name":"自拍","version":"0.2.0","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://folink.zptku.com/","domains":["zptku.com","zipaitk.com","zipaipic.com","www-zipaipic-com.com"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（zptku.com）","imageHeaders":{"Referer":"https://folink.zptku.com/"}},"feeds":[{"key":"f0","label":"最新","url":"https://folink.zptku.com/?fulione","pageBased":false}],"headers":{}};
   const FEEDS = SITE.feeds || [{ key: 'f0', label: '最新', url: SITE.homepage, pageBased: false }];
   const HEADERS = SITE.headers || {};
 
