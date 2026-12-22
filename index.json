@@ -145,6 +145,18 @@
       "sha256": "9569cc71ceb092a86036f69290207d3e071121e4fdb2aac4b1d9f25753a5d2e4",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（peachr.tv）"
+    },
+    {
+      "key": "auto_3eafdda6c5",
+      "name": "pimpandhost.com",
+      "version": "0.2.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_3eafdda6c5.js",
+      "sha256": "284dacd937141c745e6da086aabc4a5d32e0c5108eb20688976d7bdf7fd6b459",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（pimpandhost.com）"
     }
   ]
 }
