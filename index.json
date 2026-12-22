@@ -61,6 +61,18 @@
       "sha256": "9af80788da5b44a7089dec2742034554c2c5014995f652c9267f80a9368254bb",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（dongti.me）"
+    },
+    {
+      "key": "auto_9963a272f3",
+      "name": "www.photos18.com",
+      "version": "0.2.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_9963a272f3.js",
+      "sha256": "03bcf22578a57e2b88f1958b504cdecd24b8d9dbd5667c83dde31032d8c53084",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（photos18.com）"
     }
   ]
 }
