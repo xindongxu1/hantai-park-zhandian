@@ -97,6 +97,18 @@
       "sha256": "1e74ca62458d1b081fe5488d1b77a80dc787f7a6b0148219a2f7a07a888edb01",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（emonl.com）"
+    },
+    {
+      "key": "auto_d78660d169",
+      "name": "www.jb9.es",
+      "version": "0.2.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_d78660d169.js",
+      "sha256": "a520543364d0ffd02187af94964d4a262e5978ceadaf92108e8778fdc7c76208",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（jb9.es）"
     }
   ]
 }
