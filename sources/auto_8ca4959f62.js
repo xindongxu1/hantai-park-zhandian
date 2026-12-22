@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const SITE = {"key":"auto_8ca4959f62","kind":"image","homepage":"https://folink.zptku.com/","manifest":{"key":"auto_8ca4959f62","name":"自拍","version":"0.1.0","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://folink.zptku.com/","domains":["zptku.com"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（zptku.com）","imageHeaders":{"Referer":"https://folink.zptku.com/"}},"feeds":[{"key":"f0","label":"最新","url":"https://folink.zptku.com/?fulione","pageBased":false}],"headers":{}};
+  const SITE = {"key":"auto_8ca4959f62","kind":"image","homepage":"https://folink.zptku.com/","manifest":{"key":"auto_8ca4959f62","name":"自拍测试","version":"0.1.0","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://folink.zptku.com/","domains":["zptku.com"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（zptku.com）","imageHeaders":{"Referer":"https://folink.zptku.com/"}},"feeds":[{"key":"f0","label":"最新","url":"https://folink.zptku.com/?fulione","pageBased":false}],"headers":{}};
   const FEEDS = SITE.feeds || [{ key: 'f0', label: '最新', url: SITE.homepage, pageBased: false }];
   const HEADERS = SITE.headers || {};
 
@@ -628,9 +628,23 @@
     return discoverCategories(doc, res.url);
   }
 
+  async function initImpl(api) {
+    // r18.clickme.net's age gate is a JS overlay whose "enter" button only
+    // writes this cookie. Setting it directly makes the site work without
+    // depending on the overlay's script, including in Hentai-Park's browser.
+    if (hostOf(SITE.homepage || '') === 'r18.clickme.net') {
+      try {
+        if (api && api.cookies && typeof api.cookies.set === 'function') {
+          await api.cookies.set('https://r18.clickme.net/', { isProhibit: 'true' });
+        }
+      } catch (e) {}
+    }
+  }
+
   const methods = {
     feed: function (key, args) { return feedImpl(this, key, args); },
-    detail: function (id, preview) { return detailImpl(this, id, preview); }
+    detail: function (id, preview) { return detailImpl(this, id, preview); },
+    init: function () { return initImpl(this); }
   };
   if (SITE.categories !== false) {
     methods.filterOptions = function (request) { return filterOptionsImpl(this, request); };
