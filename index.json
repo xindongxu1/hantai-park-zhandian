@@ -25,6 +25,18 @@
       "sha256": "31ea1756926076886e592232967aea2ef4fbb0d796a4a29aa32179efa8f957ce",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（clickme.net）"
+    },
+    {
+      "key": "auto_7b04ae0238",
+      "name": "坨测试",
+      "version": "0.1.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_7b04ae0238.js",
+      "sha256": "851d45c032b9845b185f9bae95427312a9ba4bc8ad74ac86514ab15448cad1b6",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（clickme.net）"
     }
   ]
 }
