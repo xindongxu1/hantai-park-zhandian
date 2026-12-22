@@ -121,6 +121,18 @@
       "sha256": "eacb019d7ee98ddd07b50ab4f95ab37f02aacd54938b72c213c372097f9f3610",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（danryoku.com）"
+    },
+    {
+      "key": "auto_ae6d795e3b",
+      "name": "mitaku.net",
+      "version": "0.2.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_ae6d795e3b.js",
+      "sha256": "d135269e077019bf3e6499e0ec79b4469064b1cd2120238251fb69a12b90ece4",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（mitaku.net）"
     }
   ]
 }
