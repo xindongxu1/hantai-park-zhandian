@@ -1,0 +1,18 @@
+{
+  "name": "我的站点",
+  "apiVersion": 2,
+  "sources": [
+    {
+      "key": "auto_bb8010ed6b",
+      "name": "视频测试1",
+      "version": "0.1.0",
+      "minAppVersion": "0.15.0",
+      "type": "video",
+      "category": "adult",
+      "file": "sources/auto_bb8010ed6b.js",
+      "sha256": "11ea0b70b2cfffd30f83b371860c879ad480db8803b19e05d328ea58ee35025e",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（a6u5ozc.com）"
+    }
+  ]
+}
