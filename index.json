@@ -28,13 +28,13 @@
     },
     {
       "key": "auto_7b04ae0238",
-      "name": "坨测试",
+      "name": "拓测试",
       "version": "0.1.0",
       "minAppVersion": "0.15.0",
       "type": "comic",
       "category": "gallery",
       "file": "sources/auto_7b04ae0238.js",
-      "sha256": "851d45c032b9845b185f9bae95427312a9ba4bc8ad74ac86514ab15448cad1b6",
+      "sha256": "f6054ede564ef78180bd76584ad303e8831c8966865470ca16ab653f79801ea7",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（clickme.net）"
     }
