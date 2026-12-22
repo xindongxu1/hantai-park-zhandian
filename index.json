@@ -157,6 +157,18 @@
       "sha256": "284dacd937141c745e6da086aabc4a5d32e0c5108eb20688976d7bdf7fd6b459",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（pimpandhost.com）"
+    },
+    {
+      "key": "auto_2ab52be3ab",
+      "name": "mitaku.net",
+      "version": "0.2.1",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_2ab52be3ab.js",
+      "sha256": "2de0387274b3d0dc8944c364de6b51db3822e0f4b96ccff32efb59384ec3d589",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（mitaku.net）"
     }
   ]
 }
