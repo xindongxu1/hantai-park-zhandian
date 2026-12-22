@@ -1,5 +1,18 @@
 {
   "name": "我的站点",
   "apiVersion": 2,
-  "sources": []
+  "sources": [
+    {
+      "key": "auto_8ca4959f62",
+      "name": "自拍",
+      "version": "0.2.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_8ca4959f62.js",
+      "sha256": "283a7b016011d4b804500b35b65e27ec4f941b026e950faf1c6d2b988a98f3bc",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（zptku.com）"
+    }
+  ]
 }
