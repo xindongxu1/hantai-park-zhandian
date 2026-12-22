@@ -109,6 +109,18 @@
       "sha256": "a520543364d0ffd02187af94964d4a262e5978ceadaf92108e8778fdc7c76208",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（jb9.es）"
+    },
+    {
+      "key": "auto_f4fb3b2040",
+      "name": "danryoku.com",
+      "version": "0.2.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_f4fb3b2040.js",
+      "sha256": "eacb019d7ee98ddd07b50ab4f95ab37f02aacd54938b72c213c372097f9f3610",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（danryoku.com）"
     }
   ]
 }
