@@ -73,6 +73,18 @@
       "sha256": "69270b57b6c182b4707c0a09d86d3c3d1d17a00915abfa6e50a7395e2fcb539f",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（zptku.com）"
+    },
+    {
+      "key": "auto_977f669dd4",
+      "name": "www.jb9.es",
+      "version": "0.2.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_977f669dd4.js",
+      "sha256": "4ddb9e59a5207bc812ae1cee8d8be8d453810e2518bfababd8d4c42c4592a60e",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（jb9.es）"
     }
   ]
 }
