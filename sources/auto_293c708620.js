@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const SITE = {"key":"auto_293c708620","kind":"video","homepage":"https://clickme.net/","manifest":{"key":"auto_293c708620","name":"视频测试1","version":"0.1.0","minAppVersion":"0.15.0","type":"video","category":"adult","homepage":"https://clickme.net/","domains":["clickme.net"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新"}],"description":"自动抓取生成的站点（clickme.net）","imageHeaders":{"Referer":"https://clickme.net/"}},"feeds":[{"key":"f0","label":"最新","url":"https://clickme.net/","pageBased":false}],"headers":{}};
+  const SITE = {"key":"auto_293c708620","kind":"image","homepage":"https://clickme.net/","manifest":{"key":"auto_293c708620","name":"测试","version":"0.1.0","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://clickme.net/","domains":["clickme.net"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新"}],"description":"自动抓取生成的站点（clickme.net）","imageHeaders":{"Referer":"https://clickme.net/"}},"feeds":[{"key":"f0","label":"最新","url":"https://clickme.net/","pageBased":false}],"headers":{}};
   const FEEDS = SITE.feeds || [{ key: 'f0', label: '最新', url: SITE.homepage, pageBased: false }];
   const HEADERS = SITE.headers || {};
 
