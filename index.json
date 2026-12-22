@@ -16,13 +16,13 @@
     },
     {
       "key": "auto_293c708620",
-      "name": "测试",
+      "name": "视频测试",
       "version": "0.1.0",
       "minAppVersion": "0.15.0",
       "type": "comic",
       "category": "gallery",
       "file": "sources/auto_293c708620.js",
-      "sha256": "83b81ebf0552b325e5f7dd4c588725fc350711eaff80cf41624bf59b74fe8ff0",
+      "sha256": "31ea1756926076886e592232967aea2ef4fbb0d796a4a29aa32179efa8f957ce",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（clickme.net）"
     }
