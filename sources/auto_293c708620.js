@@ -1,0 +1,545 @@
+(function () {
+  'use strict';
+
+  const SITE = {"key":"auto_293c708620","kind":"video","homepage":"https://clickme.net/","manifest":{"key":"auto_293c708620","name":"视频测试1","version":"0.1.0","minAppVersion":"0.15.0","type":"video","category":"adult","homepage":"https://clickme.net/","domains":["clickme.net"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新"}],"description":"自动抓取生成的站点（clickme.net）","imageHeaders":{"Referer":"https://clickme.net/"}},"feeds":[{"key":"f0","label":"最新","url":"https://clickme.net/","pageBased":false}],"headers":{}};
+  const FEEDS = SITE.feeds || [{ key: 'f0', label: '最新', url: SITE.homepage, pageBased: false }];
+  const HEADERS = SITE.headers || {};
+
+  function isEl(v) { return !!(v && v.nodeType === 1); }
+  function isNode(v) { return !!(v && v.nodeType); }
+  function isArray(v) { return Object.prototype.toString.call(v) === '[object Array]'; }
+  function cls(el) { return String((el && (el.getAttribute('class') || '')) + ' ' + (el && (el.getAttribute('id') || ''))).trim(); }
+  function textOf(el) { return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+  function unescapeSlashes(s) { return String(s || '').replace(/\\\//g, '/'); }
+  function hostOf(raw) {
+    try {
+      const u = new URL(raw);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+      return u.hostname.toLowerCase();
+    } catch (e) { return ''; }
+  }
+  function siteRoot() {
+    let h = hostOf(SITE.homepage || '');
+    const parts = h.split('.');
+    if (parts.length <= 2) return h;
+    const multi = /^(?:com|net|org|gov|edu|co)\.(?:cn|uk|jp|tw|hk|kr|au|br|in|sg|my|id|th|vn|ph|ar|co|pe|tr|ua|ru|za|il|sa|ae|eg|pk|ng|ke|nz)$/i;
+    if (multi.test(parts.slice(-2).join('.'))) return parts.slice(-3).join('.');
+    return parts.slice(-2).join('.');
+  }
+  function absUrl(raw, base, opts) {
+    let s = unescapeSlashes(String(raw == null ? '' : raw).trim());
+    if (!s || s === '#' || /^javascript:/i.test(s) || /^data:/i.test(s)) return '';
+    if (s.indexOf('//') === 0) s = 'https:' + s;
+    try {
+      const u = new URL(s, base || SITE.homepage || undefined);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+      if (u.username || u.password) return '';
+      if (opts && opts.resource) {
+        u.protocol = 'https:';
+        u.port = '';
+      }
+      return u.href;
+    } catch (e) { return ''; }
+  }
+  function resourceUrl(raw, base) {
+    const url = absUrl(raw, base, { resource: true });
+    if (!url) return '';
+    const h = hostOf(url);
+    if (!h || h === 'localhost' || /\.local$/i.test(h) || /^\d+(\.\d+){3}$/.test(h)) return '';
+    return url;
+  }
+  function sameSite(url) {
+    const h = hostOf(url);
+    if (!h) return false;
+    const home = hostOf(SITE.homepage || '');
+    const root = siteRoot();
+    return h === home || (home && h.endsWith('.' + home)) || h === root || h.endsWith('.' + root);
+  }
+  function isPlaceholder(url) {
+    return !url || /(?:^|\/)(?:blank|spacer|pixel|loading|lazy|placeholder|default|nopic|no-image)(?:[^a-z]|$)/i.test(url) ||
+      /data:image/i.test(url);
+  }
+  function isBadClass(el) {
+    return /(?:^|[-_ ])(?:ad|ads|advert|banner|share|social|related|recommend|rank|ranking|sidebar|comment|footer|header|menu|nav|navbar|logo|avatar|emoji)(?:$|[-_ ])/i.test(cls(el));
+  }
+  function insideBad(el, stop) {
+    let cur = el;
+    while (cur && cur !== stop) {
+      if (cur.nodeType === 1 && (isBadClass(cur) || /^(?:NAV|HEADER|FOOTER|ASIDE)$/i.test(cur.tagName || ''))) return true;
+      cur = cur.parentNode;
+    }
+    return false;
+  }
+
+  function headersWith(extra) {
+    const out = {};
+    for (const k of Object.keys(HEADERS)) out[k] = HEADERS[k];
+    if (extra) for (const k of Object.keys(extra)) out[k] = extra[k];
+    return out;
+  }
+  async function fetchText(api, url, opts) {
+    opts = opts || {};
+    let res;
+    try {
+      res = await api.http.request({
+        url: url,
+        method: opts.method || 'GET',
+        headers: headersWith(opts.headers),
+        body: opts.body
+      });
+    } catch (e) {
+      if (e && e.code) throw e;
+      throw Park.error('NETWORK', '站点请求失败');
+    }
+    if (!res || !res.ok) {
+      const status = res ? res.status : 0;
+      throw Park.error('HTTP', '站点返回 HTTP {status}', { status: status, params: { status: status } });
+    }
+    return { body: res.body || '', url: res.url || url };
+  }
+  function parseDoc(body) {
+    try { return Park.html.parse(body); } catch (e) { return null; }
+  }
+
+  function isArticleish(url) {
+    try {
+      const u = new URL(url);
+      const p = u.pathname;
+      if (p === '/' || p === '') return false;
+      if (/\/(?:tag|tags|category|categories|author|search|login|register|about|contact|privacy|terms|page)(?:\/|$)/i.test(p)) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function anchorsIn(node) {
+    const out = [];
+    if (!node) return out;
+    if (node.tagName === 'A') out.push(node);
+    if (node.querySelectorAll) {
+      const as = node.querySelectorAll('a[href]');
+      for (let i = 0; i < as.length; i++) if (out.indexOf(as[i]) < 0) out.push(as[i]);
+    }
+    return out;
+  }
+
+  function pickLink(node, base) {
+    let best = '', bestScore = -1;
+    const as = anchorsIn(node);
+    for (let i = 0; i < as.length; i++) {
+      const a = as[i];
+      const url = absUrl(a.getAttribute('href'), base, {});
+      if (!url || !sameSite(url) || !isArticleish(url)) continue;
+      let score = 0;
+      if (a.querySelector && a.querySelector('img')) score += 3;
+      if (a.getAttribute('title')) score += 1;
+      const t = textOf(a);
+      if (t.length >= 4) score += 1;
+      if (/\/(?:article|post|detail|video|gallery|photo|p|v)\b|\/\d+/i.test(new URL(url).pathname)) score += 2;
+      if (score > bestScore) { bestScore = score; best = url; }
+    }
+    return best;
+  }
+
+  function pickTitle(node, linkEl) {
+    if (!node) return '';
+    const candidates = [];
+    if (node.querySelectorAll) {
+      const sels = '[class*="title"],[class*="name"],[class*="headline"],[class*="subject"],[class*="caption"]';
+      let list = [];
+      try { list = node.querySelectorAll(sels); } catch (e) {}
+      for (let i = 0; i < list.length; i++) candidates.push(list[i]);
+      const hs = node.querySelectorAll('h1,h2,h3,h4');
+      for (let i = 0; i < hs.length; i++) candidates.push(hs[i]);
+    }
+    let best = '';
+    let bestRank = -1;
+    for (let i = 0; i < candidates.length; i++) {
+      const el = candidates[i];
+      if (insideBad(el, node)) continue;
+      const t = textOf(el);
+      if (!t || t.length < 2 || t.length > 240) continue;
+      let rank = 0;
+      const c = cls(el);
+      if (/title|headline|subject|name/i.test(c)) rank += 2;
+      if (/^H[1-4]$/i.test(el.tagName || '')) rank += 1;
+      if (t.length > 120) rank -= 1;
+      if (rank > bestRank) { bestRank = rank; best = t; }
+    }
+    if (best) return best;
+    if (linkEl) {
+      const t = linkEl.getAttribute('title');
+      if (t && t.trim()) return t.trim();
+      const img = linkEl.querySelector && linkEl.querySelector('img');
+      if (img) {
+        const alt = img.getAttribute('alt');
+        if (alt && alt.trim().length >= 2) return alt.trim();
+      }
+      const txt = textOf(linkEl);
+      if (txt) return txt.slice(0, 240);
+    }
+    return '';
+  }
+
+  function imageFromEl(el) {
+    if (!isEl(el)) return '';
+    if (isBadClass(el) || insideBad(el, null)) return '';
+    const w = parseInt(el.getAttribute('width') || '0', 10);
+    const h = parseInt(el.getAttribute('height') || '0', 10);
+    if (w && h && w < 80 && h < 80) return '';
+    if (el.tagName === 'IMG') {
+      const attrs = ['data-original', 'data-src', 'data-lazy-src', 'data-url', 'src', 'data-image', 'data-thumb'];
+      for (let i = 0; i < attrs.length; i++) {
+        const raw = el.getAttribute(attrs[i]);
+        if (!raw) continue;
+        const url = resourceUrl(raw, SITE.homepage);
+        if (url && !isPlaceholder(url)) return url;
+      }
+      const srcset = el.getAttribute('data-srcset') || el.getAttribute('srcset');
+      if (srcset) {
+        const first = srcset.split(',')[0].trim().split(/\s+/)[0];
+        const url = resourceUrl(first, SITE.homepage);
+        if (url && !isPlaceholder(url)) return url;
+      }
+      return '';
+    }
+    const style = el.getAttribute('style') || '';
+    if (style.indexOf('url(') >= 0) {
+      const re = /url\((['"]?)(.*?)\1\)/gi;
+      let m;
+      while ((m = re.exec(style)) !== null) {
+        const url = resourceUrl(m[2], SITE.homepage);
+        if (url && !isPlaceholder(url)) return url;
+      }
+    }
+    return '';
+  }
+
+  function pickImage(node, base) {
+    if (!node) return '';
+    let list = [];
+    if (node.tagName === 'IMG') list.push(node);
+    if (node.querySelectorAll) list = list.concat(Array.from(node.querySelectorAll('img')));
+    let best = '';
+    for (let i = 0; i < list.length; i++) {
+      if (insideBad(list[i], node)) continue;
+      if (list[i].tagName === 'IMG') {
+        const attrs = ['data-original', 'data-src', 'data-lazy-src', 'src', 'data-url', 'data-image'];
+        for (let j = 0; j < attrs.length; j++) {
+          const raw = list[i].getAttribute(attrs[j]);
+          if (!raw) continue;
+          const url = resourceUrl(raw, base || SITE.homepage);
+          if (url && !isPlaceholder(url)) { best = url; break; }
+        }
+        if (best) break;
+      }
+    }
+    if (best) return best;
+    // Background-image thumbnails (common on card grids).
+    if (node.querySelectorAll) {
+      const all = node.querySelectorAll('[style*="url("]');
+      for (let i = 0; i < all.length; i++) {
+        if (insideBad(all[i], node)) continue;
+        const style = all[i].getAttribute('style') || '';
+        const re = /url\((['"]?)(.*?)\1\)/gi;
+        let m;
+        while ((m = re.exec(style)) !== null) {
+          const url = resourceUrl(m[2], base || SITE.homepage);
+          if (url && !isPlaceholder(url)) return url;
+        }
+      }
+    }
+    return '';
+  }
+
+  function detectGroup(doc, base) {
+    const parents = doc.querySelectorAll('ul,ol,div,section,main,tbody');
+    const groups = [];
+    for (let pi = 0; pi < parents.length; pi++) {
+      const parent = parents[pi];
+      if (isBadClass(parent)) continue;
+      if (insideBad(parent, null)) continue;
+      let children;
+      try { children = Array.from(parent.children || []); } catch (e) { continue; }
+      if (children.length < 3) continue;
+      const items = [];
+      let imgCount = 0, titleCount = 0;
+      const seen = {};
+      for (let ci = 0; ci < children.length; ci++) {
+        const child = children[ci];
+        if (insideBad(child, parent)) continue;
+        const link = pickLink(child, base);
+        if (!link || seen[link]) continue;
+        const img = pickImage(child, base);
+        const title = pickTitle(child, anchorsIn(child)[0] || child);
+        if (!img && !title) continue;
+        if (img) imgCount++;
+        if (title) titleCount++;
+        seen[link] = 1;
+        items.push({ id: link, title: title || link, cover: img || '' });
+      }
+      if (items.length < 3) continue;
+      let score = items.length * 3 + imgCount * 2 + titleCount;
+      const c = cls(parent);
+      if (/new-article-list|article-list|post-list|video-list|gallery|grid|cards|list|items/i.test(c)) score += 2;
+      if (/sidebar|related|recommend|rank|hot/i.test(c)) score -= 8;
+      if (parent.tagName === 'UL' || parent.tagName === 'OL') score += 1;
+      groups.push({ score: score, items: items });
+    }
+    groups.sort(function (a, b) { return b.score - a.score; });
+    return groups.length ? groups[0].items : [];
+  }
+
+  function detectFallbackItems(doc, base) {
+    const anchors = doc.querySelectorAll('a[href]');
+    const items = [];
+    const seen = {};
+    for (let i = 0; i < anchors.length; i++) {
+      const a = anchors[i];
+      if (insideBad(a, null)) continue;
+      const link = absUrl(a.getAttribute('href'), base, {});
+      if (!link || !sameSite(link) || !isArticleish(link) || seen[link]) continue;
+      const img = pickImage(a, base);
+      if (!img) continue;
+      const title = pickTitle(a, a);
+      if (!title) continue;
+      seen[link] = 1;
+      items.push({ id: link, title: title, cover: img });
+      if (items.length >= 60) break;
+    }
+    return items;
+  }
+
+  function findNext(doc, base) {
+    let el = null;
+    try { el = doc.querySelector('link[rel="next"],a[rel="next"]'); } catch (e) {}
+    if (el && el.getAttribute('href')) {
+      const u = absUrl(el.getAttribute('href'), base, {});
+      if (u && sameSite(u)) return u;
+    }
+    const as = doc.querySelectorAll('a[href]');
+    const words = /下一页|下一頁|下页|下頁|next|›|»|＞|>$/i;
+    for (let i = 0; i < as.length; i++) {
+      const t = textOf(as[i]);
+      if (!words.test(t)) continue;
+      const u = absUrl(as[i].getAttribute('href'), base, {});
+      if (u && sameSite(u)) return u;
+    }
+    return '';
+  }
+
+  function mainContainer(doc) {
+    const sels = 'article,main,[id*="article"],[class*="article"],[id*="content"],[class*="content"],[id*="detail"],[class*="detail"],[id*="post"],[class*="post"],[id*="entry"],[class*="entry"],[id*="gallery"],[class*="gallery"]';
+    let candidates = [];
+    try { candidates = Array.from(doc.querySelectorAll(sels)); } catch (e) {}
+    let best = null, bestScore = -1;
+    for (let i = 0; i < candidates.length; i++) {
+      const el = candidates[i];
+      if (isBadClass(el) || insideBad(el, null)) continue;
+      if (el === doc.body || el === doc.documentElement) continue;
+      let imgs = 0, links = 0;
+      try { imgs = el.querySelectorAll('img').length; links = el.querySelectorAll('a').length; } catch (e) {}
+      const t = textOf(el);
+      if (imgs < 1 && t.length < 200) continue;
+      let score = imgs * 5 + Math.min(t.length, 8000) / 100 - links * 0.3;
+      if (/article|content|detail|post|entry|gallery/i.test(cls(el))) score += 3;
+      if (/^ARTICLE$/i.test(el.tagName || '') || /^MAIN$/i.test(el.tagName || '')) score += 2;
+      if (score > bestScore) { bestScore = score; best = el; }
+    }
+    return best;
+  }
+
+  function extractImages(doc, container) {
+    const out = [];
+    const seen = {};
+    function add(raw, base) {
+      const url = resourceUrl(raw, base || SITE.homepage);
+      if (!url || isPlaceholder(url)) return;
+      if (/(?:^|[-_/])(?:logo|icon|avatar|emoji|sprite|spacer|loading|placeholder|banner|adverts?)(?:[-_.]|$)/i.test(url)) return;
+      if (seen[url]) return;
+      seen[url] = 1;
+      out.push(url);
+    }
+    function collect(root, stopAt) {
+      if (!root) return;
+      let imgs = [];
+      try { imgs = root.querySelectorAll('img'); } catch (e) {}
+      for (let i = 0; i < imgs.length; i++) {
+        if (insideBad(imgs[i], stopAt || root)) continue;
+        const img = imgs[i];
+        const attrs = ['data-original', 'data-src', 'data-lazy-src', 'data-url', 'src', 'data-image'];
+        let chosen = '';
+        for (let j = 0; j < attrs.length; j++) {
+          const raw = img.getAttribute(attrs[j]);
+          if (!raw) continue;
+          const url = resourceUrl(raw, SITE.homepage);
+          if (url && !isPlaceholder(url)) { chosen = url; break; }
+        }
+        // A thumbnail linking to the full image is usually better for readers.
+        const a = img.parentNode && img.parentNode.tagName === 'A' ? img.parentNode : null;
+        if (a) {
+          const href = absUrl(a.getAttribute('href'), SITE.homepage, {});
+          if (href && /\.(?:jpe?g|png|webp|gif|bmp|avif)(?:\?|#|$)/i.test(href)) chosen = resourceUrl(href, SITE.homepage) || chosen;
+        }
+        if (chosen) add(chosen, SITE.homepage);
+      }
+      let bg = [];
+      try { bg = root.querySelectorAll('[style*="url("]'); } catch (e) {}
+      for (let i = 0; i < bg.length; i++) {
+        if (insideBad(bg[i], stopAt || root)) continue;
+        const style = bg[i].getAttribute('style') || '';
+        const re = /url\((['"]?)(.*?)\1\)/gi;
+        let m;
+        while ((m = re.exec(style)) !== null) add(m[2], SITE.homepage);
+      }
+    }
+    if (container && container !== doc && container !== doc.body) collect(container, container);
+    if (!out.length) {
+      const body = doc.body || doc;
+      collect(body, body);
+    }
+    return out;
+  }
+
+  function pageUrl(template, page) {
+    return String(template || '').replace(/\{\{page\}\}/g, String(page));
+  }
+
+  async function feedImpl(api, key, args) {
+    args = args || {};
+    const feed = FEEDS[0];
+    const page = Math.max(1, parseInt(args.page, 10) || 1);
+    const url = typeof args.cursor === 'string' && /^https?:\/\//i.test(args.cursor) ? args.cursor : pageUrl(feed.url, page);
+    const res = await fetchText(api, url, {});
+    const doc = parseDoc(res.body);
+    if (!doc) throw Park.error('PARSE', '页面解析失败');
+    let items = detectGroup(doc, res.url);
+    if (!items.length) items = detectFallbackItems(doc, res.url);
+    if (!items.length) {
+      // A pasted article URL can still work as a single-entry list.
+      const container = mainContainer(doc);
+      const imgs = container ? extractImages(doc, container) : [];
+      if (imgs.length >= 2) {
+        const title = doc.querySelector('meta[property="og:title"]') ?
+          (doc.querySelector('meta[property="og:title"]').getAttribute('content') || '') : '';
+        items = [{ id: res.url, title: title || textOf(doc.querySelector('h1')) || res.url, cover: imgs[0] }];
+      }
+    }
+    if (!items.length) throw Park.error('UNSUPPORTED', '未找到列表');
+    const next = findNext(doc, res.url);
+    const out = { items: items.slice(0, 80), page: page, hasNext: false };
+    if (next) { out.hasNext = true; out.cursor = next; }
+    else if (feed.pageBased) out.hasNext = items.length > 0;
+    return out;
+  }
+
+  function meta(doc, selector) {
+    try {
+      const el = doc.querySelector(selector);
+      return el ? String(el.getAttribute('content') || '') : '';
+    } catch (e) { return ''; }
+  }
+
+  function cleanTitle(t) {
+    let s = String(t || '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    const parts = s.split(/\s+[-|–—]\s+/);
+    return parts.length > 1 ? parts[0].trim() : s;
+  }
+
+  async function detailImpl(api, id, preview) {
+    const target = absUrl(String(id || ''), SITE.homepage, {});
+    if (!target) throw Park.error('CONFIG', '作品地址无效');
+    const res = await fetchText(api, target, {});
+    const doc = parseDoc(res.body);
+    if (!doc) throw Park.error('PARSE', '页面解析失败');
+    let title = preview && preview.title ? cleanTitle(preview.title) : '';
+    if (!title) title = cleanTitle(meta(doc, 'meta[property="og:title"]') || meta(doc, 'meta[name="twitter:title"]'));
+    if (!title) title = cleanTitle(textOf(doc.querySelector('h1')));
+    if (!title) title = cleanTitle(textOf(doc.querySelector('title')));
+    let cover = preview && preview.cover ? resourceUrl(preview.cover, target) : '';
+    if (!cover) cover = resourceUrl(meta(doc, 'meta[property="og:image"]') || meta(doc, 'meta[name="twitter:image"]'), target);
+    if (!cover) {
+      const container = mainContainer(doc);
+      const imgs = extractImages(doc, container);
+      if (imgs.length) cover = imgs[0];
+    }
+    const description = meta(doc, 'meta[name="description"]') || meta(doc, 'meta[property="og:description"]') || '';
+    const out = {
+      id: target,
+      title: title || target,
+      cover: cover || '',
+      url: target,
+      authors: [],
+      description: String(description || '').slice(0, 2000),
+      chapters: null
+    };
+    if (SITE.kind === 'video') {
+      out.mediaKind = 'video';
+    } else {
+      out.mediaKind = 'comic';
+      out.singleChapterId = 'main';
+    }
+    return out;
+  }
+
+  async function chapterImpl(api, id) {
+    const target = absUrl(String(id || ''), SITE.homepage, {});
+    if (!target) throw Park.error('CONFIG', '作品地址无效');
+    const res = await fetchText(api, target, {});
+    const doc = parseDoc(res.body);
+    if (!doc) throw Park.error('PARSE', '页面解析失败');
+    const container = mainContainer(doc);
+    let imgs = extractImages(doc, container);
+    if (!imgs.length) throw Park.error('PARSE', '未找到图片');
+    return { pages: imgs.map(function (url) { return { url: url }; }) };
+  }
+
+  function cleanWebUrl(id) {
+    let page = absUrl(String(id || ''), SITE.homepage, {});
+    if (!page) return '';
+    try {
+      const u = new URL(page);
+      u.protocol = 'https:';
+      u.port = '';
+      u.username = '';
+      u.password = '';
+      return u.href;
+    } catch (e) { return ''; }
+  }
+
+  function iframeHosts(doc) {
+    const out = [];
+    const seen = {};
+    let frames = [];
+    try { frames = doc.querySelectorAll('iframe[src],embed[src]'); } catch (e) {}
+    for (let i = 0; i < frames.length; i++) {
+      const url = absUrl(frames[i].getAttribute('src'), SITE.homepage, {});
+      const h = hostOf(url);
+      if (h && !seen[h]) { seen[h] = 1; out.push(h); }
+    }
+    return out;
+  }
+
+  async function webVideoImpl(api, id) {
+    const page = cleanWebUrl(id);
+    if (!page) throw Park.error('CONFIG', '播放地址无效');
+    let frames = [];
+    try {
+      const res = await fetchText(api, page, {});
+      const doc = parseDoc(res.body);
+      if (doc) frames = iframeHosts(doc);
+    } catch (e) {}
+    return { url: page, frameDomains: frames };
+  }
+
+  const methods = {
+    feed: function (key, args) { return feedImpl(this, key, args); },
+    detail: function (id, preview) { return detailImpl(this, id, preview); }
+  };
+  if (SITE.kind === 'video') {
+    methods.webVideo = function (id) { return webVideoImpl(this, id); };
+  } else {
+    methods.chapter = function (id) { return chapterImpl(this, id); };
+  }
+  Park.register(Object.assign({}, SITE.manifest, methods));
+})();
