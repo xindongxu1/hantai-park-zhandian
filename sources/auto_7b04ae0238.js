@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const SITE = {"key":"auto_7b04ae0238","kind":"image","homepage":"https://r18.clickme.net/","manifest":{"key":"auto_7b04ae0238","name":"坨测试","version":"0.1.0","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://r18.clickme.net/","domains":["clickme.net"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（clickme.net）","imageHeaders":{"Referer":"https://r18.clickme.net/"}},"feeds":[{"key":"f0","label":"最新","url":"https://r18.clickme.net/","pageBased":false}],"headers":{}};
+  const SITE = {"key":"auto_7b04ae0238","kind":"image","homepage":"https://r18.clickme.net/","manifest":{"key":"auto_7b04ae0238","name":"拓测试","version":"0.1.0","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://r18.clickme.net/","domains":["clickme.net"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（clickme.net）","imageHeaders":{"Referer":"https://r18.clickme.net/"}},"feeds":[{"key":"f0","label":"最新","url":"https://r18.clickme.net/","pageBased":false}],"headers":{}};
   const FEEDS = SITE.feeds || [{ key: 'f0', label: '最新', url: SITE.homepage, pageBased: false }];
   const HEADERS = SITE.headers || {};
 
