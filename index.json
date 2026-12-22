@@ -85,6 +85,18 @@
       "sha256": "4ddb9e59a5207bc812ae1cee8d8be8d453810e2518bfababd8d4c42c4592a60e",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（jb9.es）"
+    },
+    {
+      "key": "auto_ee4376198f",
+      "name": "柠檬",
+      "version": "0.2.0",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_ee4376198f.js",
+      "sha256": "1e74ca62458d1b081fe5488d1b77a80dc787f7a6b0148219a2f7a07a888edb01",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（emonl.com）"
     }
   ]
 }
