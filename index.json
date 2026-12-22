@@ -111,18 +111,6 @@
       "description": "自动抓取生成的站点（jb9.es）"
     },
     {
-      "key": "auto_f4fb3b2040",
-      "name": "danryoku.com",
-      "version": "0.2.0",
-      "minAppVersion": "0.15.0",
-      "type": "comic",
-      "category": "gallery",
-      "file": "sources/auto_f4fb3b2040.js",
-      "sha256": "eacb019d7ee98ddd07b50ab4f95ab37f02aacd54938b72c213c372097f9f3610",
-      "apiVersion": 2,
-      "description": "自动抓取生成的站点（danryoku.com）"
-    },
-    {
       "key": "auto_ae6d795e3b",
       "name": "mitaku.net",
       "version": "0.2.0",
@@ -169,6 +157,18 @@
       "sha256": "2de0387274b3d0dc8944c364de6b51db3822e0f4b96ccff32efb59384ec3d589",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（mitaku.net）"
+    },
+    {
+      "key": "auto_f4fb3b2040",
+      "name": "danryoku.com",
+      "version": "0.2.1",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_f4fb3b2040.js",
+      "sha256": "ff1354a9ccdaab199fccb2b59a93056395a93e063549dd49712b6cd6208972ef",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（danryoku.com）"
     }
   ]
 }
