@@ -169,6 +169,18 @@
       "sha256": "ff1354a9ccdaab199fccb2b59a93056395a93e063549dd49712b6cd6208972ef",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（danryoku.com）"
+    },
+    {
+      "key": "auto_7fbafda653",
+      "name": "www.asianude4u.net",
+      "version": "0.2.1",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_7fbafda653.js",
+      "sha256": "ca5d68e1aa7f36ecc2a881519c752e7b168ca8ae1ccc1284f46fee723a650f92",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（asianude4u.net）"
     }
   ]
 }
