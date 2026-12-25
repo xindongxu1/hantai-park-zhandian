@@ -181,6 +181,18 @@
       "sha256": "ca5d68e1aa7f36ecc2a881519c752e7b168ca8ae1ccc1284f46fee723a650f92",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（asianude4u.net）"
+    },
+    {
+      "key": "auto_51c7b39c1f",
+      "name": "www.playno1.com",
+      "version": "0.2.1",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_51c7b39c1f.js",
+      "sha256": "5a21623cf0af98a54bd7dbb9219208a16df18f774117dacab7cb4aeb35a4e632",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（playno1.com）"
     }
   ]
 }
