@@ -277,6 +277,18 @@
       "sha256": "14c4913d689114d7a1b86eb4dc64a1909fa89e745783e7eeba40ffec00853f81",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（612dlmz.cc）"
+    },
+    {
+      "key": "auto_a42baad26a",
+      "name": "php-露出",
+      "version": "0.2.6",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_a42baad26a.js",
+      "sha256": "ca892014d9790edbb7a580894db6ef06ab7315a9d411313872534a57e7d7d459",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（612dlmz.cc）"
     }
   ]
 }
