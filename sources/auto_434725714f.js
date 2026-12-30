@@ -1,7 +1,7 @@
 (function runtimeTemplateFn() {
   'use strict';
 
-  const SITE = {"key":"auto_434725714f","kind":"image","homepage":"https://300953.612dlmz.cc/","manifest":{"key":"auto_434725714f","name":"php-图","version":"0.2.6","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://300953.612dlmz.cc/","domains":["612dlmz.cc"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（612dlmz.cc）","imageHeaders":{"Referer":"https://300953.612dlmz.cc/"}},"feeds":[{"key":"f0","label":"最新","url":"https://300953.612dlmz.cc/pw/thread.php?fid=13","pageBased":false}],"headers":{}};
+  const SITE = {"key":"auto_434725714f","kind":"image","homepage":"https://300953.612dlmz.cc/","manifest":{"key":"auto_434725714f","name":"php-图2","version":"0.2.6","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://300953.612dlmz.cc/","domains":["612dlmz.cc"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（612dlmz.cc）","imageHeaders":{"Referer":"https://300953.612dlmz.cc/"}},"feeds":[{"key":"f0","label":"最新","url":"https://300953.612dlmz.cc/pw/thread.php?fid=13","pageBased":false}],"headers":{}};
   const FEEDS = SITE.feeds || [{ key: 'f0', label: '最新', url: SITE.homepage, pageBased: false }];
   const HEADERS = SITE.headers || {};
   const ID_SALT = SITE.idSalt ? String(SITE.idSalt) : '';
