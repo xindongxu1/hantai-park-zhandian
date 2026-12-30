@@ -1,9 +1,28 @@
 (function () {
   'use strict';
 
-  const SITE = {"key":"auto_5b50010323","kind":"image","homepage":"https://12305.612ctoc.cc:2096/","manifest":{"key":"auto_5b50010323","name":"php-图","version":"0.2.4","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://12305.612ctoc.cc:2096/","domains":["612ctoc.cc"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"唯美写真","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f1","label":"网友自拍","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f2","label":"露出激情","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f3","label":"美乳美臀","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f4","label":"丝袜美腿","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f5","label":"卡通漫画","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f6","label":"欧美风情","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f7","label":"ＡＩ图展","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（612ctoc.cc）","imageHeaders":{"Referer":"https://12305.612ctoc.cc:2096/"}},"feeds":[{"key":"f0","label":"唯美写真","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=14","pageBased":false},{"key":"f1","label":"网友自拍","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=15","pageBased":false},{"key":"f2","label":"露出激情","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=16","pageBased":false},{"key":"f3","label":"美乳美臀","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=49","pageBased":false},{"key":"f4","label":"丝袜美腿","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=21","pageBased":false},{"key":"f5","label":"卡通漫画","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=106","pageBased":false},{"key":"f6","label":"欧美风情","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=114","pageBased":false},{"key":"f7","label":"ＡＩ图展","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=210","pageBased":false}],"headers":{}};
+  const SITE = {"key":"auto_5b50010323","kind":"image","homepage":"https://12305.612ctoc.cc:2096/","manifest":{"key":"auto_5b50010323","name":"php-图","version":"0.2.5","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://12305.612ctoc.cc:2096/","domains":["612ctoc.cc"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"唯美写真","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f1","label":"网友自拍","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f2","label":"露出激情","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f3","label":"美乳美臀","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f4","label":"丝袜美腿","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f5","label":"卡通漫画","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f6","label":"欧美风情","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f7","label":"ＡＩ图展","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（612ctoc.cc）","imageHeaders":{"Referer":"https://12305.612ctoc.cc:2096/"}},"feeds":[{"key":"f0","label":"唯美写真","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=14","pageBased":false},{"key":"f1","label":"网友自拍","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=15","pageBased":false},{"key":"f2","label":"露出激情","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=16","pageBased":false},{"key":"f3","label":"美乳美臀","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=49","pageBased":false},{"key":"f4","label":"丝袜美腿","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=21","pageBased":false},{"key":"f5","label":"卡通漫画","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=106","pageBased":false},{"key":"f6","label":"欧美风情","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=114","pageBased":false},{"key":"f7","label":"ＡＩ图展","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=210","pageBased":false}],"headers":{},"idSalt":"2"};
   const FEEDS = SITE.feeds || [{ key: 'f0', label: '最新', url: SITE.homepage, pageBased: false }];
   const HEADERS = SITE.headers || {};
+  const ID_SALT = SITE.idSalt ? String(SITE.idSalt) : '';
+
+  function withIdSalt(raw) {
+    if (!ID_SALT) return String(raw || '');
+    try {
+      const u = new URL(String(raw));
+      u.searchParams.set('hpv', ID_SALT);
+      return u.href;
+    } catch (e) { return String(raw || ''); }
+  }
+
+  function withoutIdSalt(raw) {
+    if (!ID_SALT) return String(raw || '');
+    try {
+      const u = new URL(String(raw));
+      if (u.searchParams.get('hpv') === ID_SALT) u.searchParams.delete('hpv');
+      return u.href;
+    } catch (e) { return String(raw || ''); }
+  }
 
   function isEl(v) { return !!(v && v.nodeType === 1); }
   function isNode(v) { return !!(v && v.nodeType); }
@@ -615,6 +634,9 @@
       }
     }
     if (!items.length) throw Park.error('UNSUPPORTED', '未找到列表');
+    if (ID_SALT) {
+      for (let i = 0; i < items.length; i++) items[i].id = withIdSalt(items[i].id);
+    }
     const next = findNext(doc, res.url);
     const out = { items: items.slice(0, 80), page: page, hasNext: false };
     if (next) { out.hasNext = true; out.cursor = next; }
@@ -634,6 +656,16 @@
     if (!s) return '';
     const parts = s.split(/\s+[-|–—]\s+/);
     return parts.length > 1 ? parts[0].trim() : s;
+  }
+
+  function cleanDescription(value) {
+    let s = String(value || '');
+    s = s.replace(/\[img\][\s\S]*?\[\/img\]/gi, ' ');
+    s = s.replace(/\[img\][^\s\]]*(?:\s+\.\.)?/gi, ' ');
+    s = s.replace(/\[url=[^\]]*\]([\s\S]*?)\[\/url\]/gi, '$1');
+    s = s.replace(/\[\/?(?:b|i|u|s|color|size|font|align|quote|code|list|\*|hr|br|table|tr|td|img)[^\]]*\]/gi, ' ');
+    s = s.replace(/\s+/g, ' ').trim();
+    return s.slice(0, 2000);
   }
 
   function threadPages(doc, base, target) {
@@ -662,7 +694,7 @@
   }
 
   async function detailImpl(api, id, preview) {
-    const target = absUrl(String(id || ''), SITE.homepage, {});
+    const target = absUrl(withoutIdSalt(id), SITE.homepage, {});
     if (!target) throw Park.error('CONFIG', '作品地址无效');
     const res = await fetchText(api, target, {});
     const doc = parseDoc(res.body);
@@ -678,14 +710,14 @@
       const imgs = extractImages(doc, container);
       if (imgs.length) cover = imgs[0];
     }
-    const description = meta(doc, 'meta[name="description"]') || meta(doc, 'meta[property="og:description"]') || '';
+    const description = cleanDescription(meta(doc, 'meta[name="description"]') || meta(doc, 'meta[property="og:description"]') || '');
     const out = {
-      id: target,
+      id: ID_SALT ? withIdSalt(target) : target,
       title: title || target,
       cover: cover || '',
       url: target,
       authors: [],
-      description: String(description || '').slice(0, 2000),
+      description: description,
       chapters: null
     };
     if (SITE.kind === 'video') {
@@ -706,7 +738,7 @@
   }
 
   async function chapterImpl(api, id, chapterId) {
-    let target = absUrl(String(id || ''), SITE.homepage, {});
+    let target = absUrl(withoutIdSalt(id), SITE.homepage, {});
     if (!target) throw Park.error('CONFIG', '作品地址无效');
     if (/^\d+$/.test(String(chapterId || ''))) {
       try {
@@ -751,7 +783,7 @@
   }
 
   async function webVideoImpl(api, id) {
-    const page = cleanWebUrl(id);
+    const page = cleanWebUrl(withoutIdSalt(id));
     if (!page) throw Park.error('CONFIG', '播放地址无效');
     let frames = [];
     try {
@@ -999,6 +1031,9 @@
     if (!doc) throw Park.error('PARSE', '页面解析失败');
     let items = detectGroup(doc, res.url);
     if (!items.length) items = detectFallbackItems(doc, res.url);
+    if (ID_SALT) {
+      for (let i = 0; i < items.length; i++) items[i].id = withIdSalt(items[i].id);
+    }
     const next = findNext(doc, res.url);
     const out = { items: items.slice(0, 80), page: page, hasNext: false };
     if (next) { out.hasNext = true; out.cursor = next; }
