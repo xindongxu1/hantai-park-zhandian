@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const SITE = {"key":"auto_5b50010323","kind":"image","homepage":"https://12305.612ctoc.cc:2096/","manifest":{"key":"auto_5b50010323","name":"12305.612ctoc.cc","version":"0.2.1","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://12305.612ctoc.cc:2096/","domains":["612ctoc.cc"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（612ctoc.cc）","imageHeaders":{"Referer":"https://12305.612ctoc.cc:2096/"}},"feeds":[{"key":"f0","label":"最新","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=13","pageBased":false}],"headers":{}};
+  const SITE = {"key":"auto_5b50010323","kind":"image","homepage":"https://12305.612ctoc.cc:2096/","manifest":{"key":"auto_5b50010323","name":"php-图","version":"0.2.2","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://12305.612ctoc.cc:2096/","domains":["612ctoc.cc"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（612ctoc.cc）","imageHeaders":{"Referer":"https://12305.612ctoc.cc:2096/"}},"feeds":[{"key":"f0","label":"最新","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=13","pageBased":false}],"headers":{}};
   const FEEDS = SITE.feeds || [{ key: 'f0', label: '最新', url: SITE.homepage, pageBased: false }];
   const HEADERS = SITE.headers || {};
 
@@ -63,6 +63,8 @@
   }
   function isPlaceholder(url) {
     return !url || /(?:^|\/)(?:blank|spacer|pixel|loading|lazy|placeholder|default|nopic|no-image)(?:[^a-z]|$)/i.test(url) ||
+      /(?:^|\/)(?:headtopic|digest|multipage|post|reply|rss|cancel|collect)(?:[-_][^/]*)?\.(?:gif|png)$/i.test(url) ||
+      /\/(?:face|level)\/[^/]+\.(?:gif|png)$/i.test(url) ||
       /data:image/i.test(url);
   }
   function isBadClass(el) {
@@ -121,6 +123,12 @@
       const p = u.pathname;
       if (p === '/' || p === '') return false;
       if (/\/(?:tag|tags|category|categories|author|search|login|register|about|contact|privacy|terms|page)(?:\/|$)/i.test(p)) return false;
+      const query = u.search || '';
+      const hasItemId = /[?&](?:tid|threadid|topicid|id)=[^&]+/i.test(query);
+      if (/[?&]fid=[^&]+/i.test(query) && !hasItemId) return false;
+      if (/[?&]action=(?:topic|post|favor|feed|show|login|register)(?:&|$)/i.test(query) && !hasItemId) return false;
+      if (/\/(?:thread|forum|u|user|index|search|login|register)\.php$/i.test(p) && !hasItemId) return false;
+      if (/[?&](?:page|fpage|pageno|p)=[^&]+/i.test(query)) return false;
       return true;
     } catch (e) { return false; }
   }
@@ -448,6 +456,7 @@
       try { parsed = new URL(href); } catch (e) { return; }
       if (parsed.pathname === '/' && !parsed.search) return;
       if (/\/(?:user|login|logout|register|signup|signin|search|about|contact|privacy|terms|help|page|feed|iosapp|dmca|cdn-cgi)(?:\/|\.|$)/i.test(parsed.pathname)) return;
+      if (/\/u\.php$/i.test(parsed.pathname)) return;
       if (/[?&](?:page|p|pg|pageNo|page_index|pageIndex|pageNumber|page_num)=/i.test(parsed.search)) return;
       if (href === current) return;
       if (seen[href]) return;
@@ -570,6 +579,31 @@
     return parts.length > 1 ? parts[0].trim() : s;
   }
 
+  function threadPages(doc, base, target) {
+    let current;
+    try { current = new URL(target); } catch (e) { return null; }
+    const tid = current.searchParams.get('tid') || '';
+    if (!tid) return null;
+    const pages = {};
+    const currentPage = parseInt(current.searchParams.get('page') || '1', 10) || 1;
+    pages[currentPage] = target;
+    let anchors = [];
+    try { anchors = Array.from(doc.querySelectorAll('a[href]')); } catch (e) {}
+    for (let i = 0; i < anchors.length; i++) {
+      const href = absUrl(anchors[i].getAttribute('href'), base, {});
+      if (!href) continue;
+      let u;
+      try { u = new URL(href); } catch (e) { continue; }
+      if ((u.searchParams.get('tid') || '') !== tid) continue;
+      const page = parseInt(u.searchParams.get('page') || '0', 10);
+      if (!page || page < 1 || page > 500) continue;
+      if (!pages[page]) pages[page] = href;
+    }
+    const numbers = Object.keys(pages).map(Number).sort(function (a, b) { return a - b; });
+    if (numbers.length < 2) return null;
+    return numbers.map(function (page) { return { page: page, url: pages[page] }; });
+  }
+
   async function detailImpl(api, id, preview) {
     const target = absUrl(String(id || ''), SITE.homepage, {});
     if (!target) throw Park.error('CONFIG', '作品地址无效');
@@ -601,14 +635,29 @@
       out.mediaKind = 'video';
     } else {
       out.mediaKind = 'comic';
-      out.singleChapterId = 'main';
+      const pages = threadPages(doc, res.url, target);
+      if (pages) {
+        out.chapters = pages.map(function (p) {
+          return { id: String(p.page), title: '第' + p.page + '页' };
+        });
+      } else {
+        out.chapters = null;
+        out.singleChapterId = 'main';
+      }
     }
     return out;
   }
 
-  async function chapterImpl(api, id) {
-    const target = absUrl(String(id || ''), SITE.homepage, {});
+  async function chapterImpl(api, id, chapterId) {
+    let target = absUrl(String(id || ''), SITE.homepage, {});
     if (!target) throw Park.error('CONFIG', '作品地址无效');
+    if (/^\d+$/.test(String(chapterId || ''))) {
+      try {
+        const u = new URL(target);
+        u.searchParams.set('page', String(parseInt(chapterId, 10)));
+        target = u.href;
+      } catch (e) {}
+    }
     const res = await fetchText(api, target, {});
     const doc = parseDoc(res.body);
     if (!doc) throw Park.error('PARSE', '页面解析失败');
@@ -695,6 +744,7 @@
   }
 
   function searchFieldScore(field) {
+    if (field.type !== 'text' && field.type !== 'search' && field.type !== 'textarea' && field.type !== '') return -100;
     let score = 0;
     if (field.type === 'search') score += 4;
     if (/^(?:q|s|k|kw|keyword|search|query|wd|word|tag|key)$/i.test(field.name)) score += 5;
@@ -813,6 +863,7 @@
     try { urls.push(pageUrl(FEEDS[0].url, 1)); } catch (e) {}
     if (SITE.homepage) urls.push(SITE.homepage);
     const seen = {};
+    const searchPages = [];
     let firstError = null, anyOk = false;
     for (let i = 0; i < urls.length; i++) {
       if (!urls[i] || seen[urls[i]]) continue;
@@ -825,6 +876,35 @@
         if (!firstError) firstError = e;
         continue;
       }
+      const doc = parseDoc(res.body);
+      let config = doc ? findDomSearchForm(doc, res.url) : null;
+      if (!config) config = findScriptSearchForm(res.body, res.url);
+      if (config) return config;
+      if (doc) {
+        let anchors = [];
+        try { anchors = Array.from(doc.querySelectorAll('a[href]')); } catch (e) {}
+        for (let ai = 0; ai < anchors.length; ai++) {
+          const href = absUrl(anchors[ai].getAttribute('href'), res.url, {});
+          if (!href || href === urls[i] || seen[href]) continue;
+          if (!sameSite(href)) continue;
+          let u;
+          try { u = new URL(href); } catch (e) { continue; }
+          const label = String(textOf(anchors[ai]) || anchors[ai].getAttribute('title') || '').trim();
+          if (/^(?:搜索|搜尋|search)$/i.test(label) ||
+              (/(?:^|\/)(?:search|so)(?:\.php)?(?:\/|$)/i.test(u.pathname) &&
+                !/[?&](?:authorid|uid|fid|tid|page)=/i.test(u.search)) ||
+              /[?&](?:search|q|keyword)=/i.test(u.search)) {
+            if (searchPages.indexOf(href) < 0) searchPages.push(href);
+          }
+        }
+      }
+    }
+    for (let i = 0; i < searchPages.length && i < 4; i++) {
+      if (seen[searchPages[i]]) continue;
+      seen[searchPages[i]] = 1;
+      let res;
+      try { res = await fetchText(api, searchPages[i], {}); }
+      catch (e) { continue; }
       const doc = parseDoc(res.body);
       let config = doc ? findDomSearchForm(doc, res.url) : null;
       if (!config) config = findScriptSearchForm(res.body, res.url);
@@ -903,7 +983,7 @@
   if (SITE.kind === 'video') {
     methods.webVideo = function (id) { return webVideoImpl(this, id); };
   } else {
-    methods.chapter = function (id) { return chapterImpl(this, id); };
+    methods.chapter = function (id, chapterId) { return chapterImpl(this, id, chapterId); };
   }
   Park.register(Object.assign({}, SITE.manifest, methods));
 })();
