@@ -301,6 +301,18 @@
       "sha256": "7056f974f0a536b8629fb701fa5ff631a3230be0d50aad247b639f0e36abffe6",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（612dlmz.cc）"
+    },
+    {
+      "key": "auto_ce7d40035b",
+      "name": "qqns4y.xyz",
+      "version": "0.2.6",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_ce7d40035b.js",
+      "sha256": "5d5b59d9f5a633b4cf9604d84a643c0da9f18e210f03af09060d3fecd04bb991",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（qqns4y.xyz）"
     }
   ]
 }
