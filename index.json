@@ -221,12 +221,12 @@
     {
       "key": "auto_5b50010323",
       "name": "php-图",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "minAppVersion": "0.15.0",
       "type": "comic",
       "category": "gallery",
       "file": "sources/auto_5b50010323.js",
-      "sha256": "62f23aa9b0eef4c19dc7bccb70c67c9b7d11cfe0d6054781bcc5d6b110b8c843",
+      "sha256": "fd2b159527a2cdf1cfdf8be9a503285e73569a7711cdffc649481118ad6bee20",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（612ctoc.cc）"
     }
