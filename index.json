@@ -205,6 +205,18 @@
       "sha256": "433fcc875f1f5cde0481f4ec6253ce0fafc023452babe6e0bab31527e9a26c49",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（playno1.com）"
+    },
+    {
+      "key": "auto_5b50010323",
+      "name": "12305.612ctoc.cc",
+      "version": "0.2.1",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_5b50010323.js",
+      "sha256": "e96af2dcee6c5702b7198b76fb86f3b84fa5b0d7835434f3b45c10cf6436b1fc",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（612ctoc.cc）"
     }
   ]
 }
