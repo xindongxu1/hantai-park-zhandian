@@ -292,13 +292,13 @@
     },
     {
       "key": "auto_9d64752744",
-      "name": "php-露出",
+      "name": "php-丝袜美腿",
       "version": "0.2.6",
       "minAppVersion": "0.15.0",
       "type": "comic",
       "category": "gallery",
       "file": "sources/auto_9d64752744.js",
-      "sha256": "25b050f4c5a8172f6cc22b4f3afd32a53f49887a06c28c92fb755b45d2547a31",
+      "sha256": "7056f974f0a536b8629fb701fa5ff631a3230be0d50aad247b639f0e36abffe6",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（612dlmz.cc）"
     }
