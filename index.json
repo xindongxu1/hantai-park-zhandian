@@ -265,6 +265,18 @@
       "sha256": "795b9a51a51db536387a366ba5ecf97080fac1053f3b03c4a92969e90587e904",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（612dlmz.cc）"
+    },
+    {
+      "key": "auto_548b27c77c",
+      "name": "php-图2",
+      "version": "0.2.6",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_548b27c77c.js",
+      "sha256": "14c4913d689114d7a1b86eb4dc64a1909fa89e745783e7eeba40ffec00853f81",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（612dlmz.cc）"
     }
   ]
 }
