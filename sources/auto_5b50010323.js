@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const SITE = {"key":"auto_5b50010323","kind":"image","homepage":"https://12305.612ctoc.cc:2096/","manifest":{"key":"auto_5b50010323","name":"php-图","version":"0.2.2","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://12305.612ctoc.cc:2096/","domains":["612ctoc.cc"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（612ctoc.cc）","imageHeaders":{"Referer":"https://12305.612ctoc.cc:2096/"}},"feeds":[{"key":"f0","label":"最新","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=13","pageBased":false}],"headers":{}};
+  const SITE = {"key":"auto_5b50010323","kind":"image","homepage":"https://12305.612ctoc.cc:2096/","manifest":{"key":"auto_5b50010323","name":"php-图","version":"0.2.3","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://12305.612ctoc.cc:2096/","domains":["612ctoc.cc"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"唯美写真","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f1","label":"网友自拍","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f2","label":"露出激情","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f3","label":"美乳美臀","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f4","label":"丝袜美腿","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f5","label":"卡通漫画","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f6","label":"欧美风情","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]},{"key":"f7","label":"ＡＩ图展","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（612ctoc.cc）","imageHeaders":{"Referer":"https://12305.612ctoc.cc:2096/"}},"feeds":[{"key":"f0","label":"唯美写真","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=14","pageBased":false},{"key":"f1","label":"网友自拍","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=15","pageBased":false},{"key":"f2","label":"露出激情","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=16","pageBased":false},{"key":"f3","label":"美乳美臀","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=49","pageBased":false},{"key":"f4","label":"丝袜美腿","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=21","pageBased":false},{"key":"f5","label":"卡通漫画","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=106","pageBased":false},{"key":"f6","label":"欧美风情","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=114","pageBased":false},{"key":"f7","label":"ＡＩ图展","url":"https://12305.612ctoc.cc:2096/pw/thread.php?fid=210","pageBased":false}],"headers":{}};
   const FEEDS = SITE.feeds || [{ key: 'f0', label: '最新', url: SITE.homepage, pageBased: false }];
   const HEADERS = SITE.headers || {};
 
@@ -339,6 +339,25 @@
       if (u && sameSite(u)) return u;
     }
     const as = doc.querySelectorAll('a[href]');
+    // Numeric pagination (e.g. PHPWind "1 2 3 ... »"). Use the exact next page
+    // instead of a trailing "»" link that may jump to the last page.
+    try {
+      const current = new URL(base);
+      const currentPage = parseInt(current.searchParams.get('page') || '1', 10) || 1;
+      for (let i = 0; i < as.length; i++) {
+        const u = absUrl(as[i].getAttribute('href'), base, {});
+        if (!u || !sameSite(u)) continue;
+        const next = new URL(u);
+        const currentFid = current.searchParams.get('fid') || '';
+        const nextFid = next.searchParams.get('fid') || '';
+        if (currentFid && nextFid !== currentFid) continue;
+        const currentTid = current.searchParams.get('tid') || '';
+        const nextTid = next.searchParams.get('tid') || '';
+        if (currentTid && nextTid !== currentTid) continue;
+        const page = parseInt(next.searchParams.get('page') || '0', 10);
+        if (page === currentPage + 1) return u;
+      }
+    } catch (e) {}
     const words = /下一页|下一頁|下页|下頁|next|›|»|＞|>$/i;
     for (let i = 0; i < as.length; i++) {
       const t = textOf(as[i]);
@@ -443,11 +462,12 @@
     function labelOf(a) {
       return (textOf(a) || a.getAttribute('title') || a.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
     }
-    function add(a) {
+    function add(a, forcedLabel) {
       const href = absUrl(a.getAttribute('href'), base, {});
       if (!href || !sameSite(href)) return;
-      const label = labelOf(a);
+      const label = String(forcedLabel || labelOf(a) || '').replace(/\s+/g, ' ').trim();
       if (!label || label.length > 40 || utility.test(label)) return;
+      if (!/[A-Za-z0-9\u00C0-\uFFFF]/.test(label)) return;
       if (/^(?:\d+|下一页|上一页|next|prev|previous)$/i.test(label)) return;
       if (/(?:登录|注册|登入|註冊|登錄|login|register|sign\s*in|sign\s*up)/i.test(label)) return;
       if (/(?:首页|主页)/i.test(label)) return;
@@ -459,7 +479,17 @@
       if (/\/u\.php$/i.test(parsed.pathname)) return;
       if (/[?&](?:page|p|pg|pageNo|page_index|pageIndex|pageNumber|page_num)=/i.test(parsed.search)) return;
       if (href === current) return;
-      if (seen[href]) return;
+      if (seen[href]) {
+        if (forcedLabel && forcedLabel.length > 1) {
+          for (let i = 0; i < out.length; i++) {
+            if (out[i].value === href && (out[i].label === '@' || out[i].label.length < 2)) {
+              out[i].label = label;
+              break;
+            }
+          }
+        }
+        return;
+      }
       seen[href] = 1;
       out.push({ value: href, label: label });
     }
@@ -481,6 +511,29 @@
           /[?&](?:tag|tag_id|tags)=[^&]+/i.test(u.search);
       } catch (e) {}
       if (isTag) add(tagLinks[i]);
+    }
+    // Forum tables often put the real subforum name in a heading and use a
+    // decorative "@" link before it. Add those subforums with the heading as
+    // their label so they are selectable in the filter panel.
+    let forumRows = [];
+    try { forumRows = Array.from(doc.querySelectorAll('tr')); } catch (e) {}
+    for (let ri = 0; ri < forumRows.length; ri++) {
+      const row = forumRows[ri];
+      const heading = row.querySelector('h2,h3,h4');
+      const title = heading ? String(textOf(heading) || '').replace(/\s+/g, ' ').trim() : '';
+      if (!title) continue;
+      let rowLinks = [];
+      try { rowLinks = Array.from(row.querySelectorAll('a[href]')); } catch (e) {}
+      for (let ai = 0; ai < rowLinks.length; ai++) {
+        const href = absUrl(rowLinks[ai].getAttribute('href'), base, {});
+        if (!href) continue;
+        let u;
+        try { u = new URL(href); } catch (e) { continue; }
+        if (/\/thread\.php$/i.test(u.pathname) && /[?&]fid=\d+/i.test(u.search)) {
+          add(rowLinks[ai], title);
+          break;
+        }
+      }
     }
     if (out.length < 2) {
       // Site menus are not always semantic. Look for a group of short links
