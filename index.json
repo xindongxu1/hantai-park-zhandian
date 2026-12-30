@@ -313,6 +313,18 @@
       "sha256": "fe3bd158537eee08e46f7e92977976518e3dfc622d5004688b9116a1b2bd688e",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（qqns4y.xyz）"
+    },
+    {
+      "key": "auto_641cb07659",
+      "name": "php-自拍2",
+      "version": "0.2.6",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_641cb07659.js",
+      "sha256": "904601f189cdf60a98a46ba87991300dcc5f1d9f36cc2c0d96335b25dddb675c",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（612dlmz.cc）"
     }
   ]
 }
