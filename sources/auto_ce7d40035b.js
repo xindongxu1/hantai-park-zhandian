@@ -1,7 +1,7 @@
 (function runtimeTemplateFn() {
   'use strict';
 
-  const SITE = {"key":"auto_ce7d40035b","kind":"image","homepage":"https://qqns4y.xyz/","manifest":{"key":"auto_ce7d40035b","name":"qqns4y.xyz","version":"0.2.6","minAppVersion":"0.15.0","type":"comic","category":"gallery","homepage":"https://qqns4y.xyz/","domains":["qqns4y.xyz"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（qqns4y.xyz）","imageHeaders":{"Referer":"https://qqns4y.xyz/"}},"feeds":[{"key":"f0","label":"最新","url":"https://qqns4y.xyz/","pageBased":false}],"headers":{}};
+  const SITE = {"key":"auto_ce7d40035b","kind":"video","homepage":"https://qqns4y.xyz/","manifest":{"key":"auto_ce7d40035b","name":"qqns4y.xyz","version":"0.2.6","minAppVersion":"0.15.0","type":"video","category":"adult","homepage":"https://qqns4y.xyz/","domains":["qqns4y.xyz"],"defaultFeed":"f0","feeds":[{"key":"f0","label":"最新","options":[{"key":"category","label":"分类","type":"select","default":"","dynamic":true,"values":[]}]}],"description":"自动抓取生成的站点（qqns4y.xyz）","imageHeaders":{"Referer":"https://qqns4y.xyz/"}},"feeds":[{"key":"f0","label":"最新","url":"https://qqns4y.xyz/","pageBased":false}],"headers":{}};
   const FEEDS = SITE.feeds || [{ key: 'f0', label: '最新', url: SITE.homepage, pageBased: false }];
   const HEADERS = SITE.headers || {};
   const ID_SALT = SITE.idSalt ? String(SITE.idSalt) : '';
