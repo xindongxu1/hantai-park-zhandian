@@ -337,6 +337,18 @@
       "sha256": "be8d359e47546d5c1c78e2ea925abfc2561eae7c0f452a57756a7b1e92bcb560",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（612dlmz.cc）"
+    },
+    {
+      "key": "auto_6f3cce09a8",
+      "name": "91-自拍",
+      "version": "0.2.6",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_6f3cce09a8.js",
+      "sha256": "e3cbb3d4ead7ecb22f722034a1ebae7d8f2ebd6803194e14db08a0490918f795",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（sol140.com）"
     }
   ]
 }
