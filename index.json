@@ -243,18 +243,6 @@
       "description": "自动抓取生成的站点（612ctoc.cc）"
     },
     {
-      "key": "auto_434725714f",
-      "name": "php-图",
-      "version": "0.2.6",
-      "minAppVersion": "0.15.0",
-      "type": "comic",
-      "category": "gallery",
-      "file": "sources/auto_434725714f.js",
-      "sha256": "f47fd5249ccd6d3332d6cdfdbe9f6294cfcc01b20851107702b17cd0205e5cb9",
-      "apiVersion": 2,
-      "description": "自动抓取生成的站点（612dlmz.cc）"
-    },
-    {
       "key": "auto_c7ce2cb7ee",
       "name": "php-图",
       "version": "0.2.6",
@@ -263,6 +251,18 @@
       "category": "gallery",
       "file": "sources/auto_c7ce2cb7ee.js",
       "sha256": "9b962e69a9f47ac6b94e029e1c5bf84b667c95dd0161f90414d6df2924634903",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（612dlmz.cc）"
+    },
+    {
+      "key": "auto_434725714f",
+      "name": "php-图2",
+      "version": "0.2.6",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_434725714f.js",
+      "sha256": "795b9a51a51db536387a366ba5ecf97080fac1053f3b03c4a92969e90587e904",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（612dlmz.cc）"
     }
