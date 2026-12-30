@@ -229,6 +229,18 @@
       "sha256": "afbd6330f4c8e6ad528007d1b3234f6656122d3900fc8578c274a2578dc42c44",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（612ctoc.cc）"
+    },
+    {
+      "key": "auto_3bd063fe1d",
+      "name": "php-图",
+      "version": "0.2.6",
+      "minAppVersion": "0.15.0",
+      "type": "comic",
+      "category": "gallery",
+      "file": "sources/auto_3bd063fe1d.js",
+      "sha256": "1ec08835aa8de4492c8119b71ebcea583f17760762c613e059b35fe558be8013",
+      "apiVersion": 2,
+      "description": "自动抓取生成的站点（612ctoc.cc）"
     }
   ]
 }
