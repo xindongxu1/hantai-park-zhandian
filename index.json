@@ -307,10 +307,10 @@
       "name": "qqns4y.xyz",
       "version": "0.2.6",
       "minAppVersion": "0.15.0",
-      "type": "comic",
-      "category": "gallery",
+      "type": "video",
+      "category": "adult",
       "file": "sources/auto_ce7d40035b.js",
-      "sha256": "5d5b59d9f5a633b4cf9604d84a643c0da9f18e210f03af09060d3fecd04bb991",
+      "sha256": "fe3bd158537eee08e46f7e92977976518e3dfc622d5004688b9116a1b2bd688e",
       "apiVersion": 2,
       "description": "自动抓取生成的站点（qqns4y.xyz）"
     }
